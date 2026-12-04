@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle2, Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useShop } from '../context/ShopContext'
 import { FREE_DELIVERY_THRESHOLD } from '../data/menu'
-import { useEscape, useScrollLock } from '../hooks/useOverlay'
+import { useDialog } from '../hooks/useOverlay'
 import { money } from '../lib/format'
 
 export function CartDrawer() {
@@ -14,8 +14,8 @@ export function CartDrawer() {
     setCartOpen(false)
     setTimeout(() => setOrderId(null), 300)
   }
-  useScrollLock(cartOpen)
-  useEscape(cartOpen, close)
+  const ref = useRef<HTMLElement>(null)
+  useDialog(ref, cartOpen, close)
 
   return (
     <AnimatePresence>
@@ -23,6 +23,8 @@ export function CartDrawer() {
         <>
           <motion.div className="fixed inset-0 z-[55] bg-ink/40 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
           <motion.aside
+            ref={ref}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Shopping cart"

@@ -4,13 +4,13 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useShop } from '../context/ShopContext'
 import { categories, dishes } from '../data/menu'
 import { DishCard } from './DishCard'
-import { useEscape, useScrollLock } from '../hooks/useOverlay'
+import { useDialog } from '../hooks/useOverlay'
 
 export function MenuModal() {
-  const { menu, setMenu, closeMenu, favorites, activeDish } = useShop()
+  const { menu, setMenu, closeMenu, favorites } = useShop()
   const inputRef = useRef<HTMLInputElement>(null)
-  useScrollLock(menu.open)
-  useEscape(menu.open && !activeDish, closeMenu)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useDialog(dialogRef, menu.open, closeMenu)
 
   useEffect(() => {
     if (menu.open) setTimeout(() => inputRef.current?.focus(), 250)
@@ -18,11 +18,12 @@ export function MenuModal() {
 
   const results = useMemo(() => {
     const q = menu.query.trim().toLowerCase()
+    const stem = q.replace(/(es|s)$/, '')
     return dishes.filter(
       (d) =>
         (menu.category === 'all' || d.category === menu.category) &&
         (!menu.favoritesOnly || favorites.includes(d.id)) &&
-        (!q || d.name.toLowerCase().includes(q) || d.description.toLowerCase().includes(q) || d.category.includes(q)),
+        (!q || [d.name.toLowerCase(), d.description.toLowerCase(), d.category].some((t) => t.includes(q) || (stem.length > 2 && t.includes(stem)))),
     )
   }, [menu.query, menu.category, menu.favoritesOnly, favorites])
 
@@ -40,6 +41,8 @@ export function MenuModal() {
           onMouseDown={(e) => e.target === e.currentTarget && closeMenu()}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Menu"

@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 
-import { useEscape, useScrollLock } from '../hooks/useOverlay'
+import { useDialog } from '../hooks/useOverlay'
 
 interface ModalProps {
   open: boolean
@@ -14,8 +14,8 @@ interface ModalProps {
 }
 
 export function Modal({ open, onClose, label, children, className = 'max-w-lg', z = 'z-[60]' }: ModalProps) {
-  useScrollLock(open)
-  useEscape(open, onClose)
+  const ref = useRef<HTMLDivElement>(null)
+  useDialog(ref, open, onClose)
   return (
     <AnimatePresence>
       {open && (
@@ -27,6 +27,8 @@ export function Modal({ open, onClose, label, children, className = 'max-w-lg', 
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
+            ref={ref}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={label}

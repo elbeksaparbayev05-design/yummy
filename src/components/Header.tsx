@@ -3,7 +3,8 @@ import { Heart, LogOut, Menu as MenuIcon, Search, ShoppingCart, User, X } from '
 import { useEffect, useRef, useState } from 'react'
 import { useShop } from '../context/ShopContext'
 import { Logo } from './ui'
-import { useScrollLock } from '../hooks/useOverlay'
+import { createPortal } from 'react-dom'
+import { useDialog } from '../hooks/useOverlay'
 
 const links = [
   { label: 'Home', href: '#home' },
@@ -20,7 +21,8 @@ export function Header() {
   const [userMenu, setUserMenu] = useState(false)
   const [active, setActive] = useState('#home')
   const userRef = useRef<HTMLDivElement>(null)
-  useScrollLock(mobileOpen)
+  const drawerRef = useRef<HTMLElement>(null)
+  useDialog(drawerRef, mobileOpen, () => setMobileOpen(false))
 
   useEffect(() => {
     const onScroll = () => {
@@ -164,7 +166,8 @@ export function Header() {
         </div>
       </div>
 
-      <AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
         {mobileOpen && (
           <>
             <motion.div
@@ -175,7 +178,11 @@ export function Header() {
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
-              className="fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col bg-cream p-6 lg:hidden"
+              ref={drawerRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              className="fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-cream p-6 lg:hidden"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -240,7 +247,9 @@ export function Header() {
             </motion.aside>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+        document.body,
+      )}
     </header>
   )
 }

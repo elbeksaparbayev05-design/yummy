@@ -1,24 +1,63 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 let locks = 0
+const stack: symbol[] = []
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
-export function useScrollLock(active: boolean) {
+/** Scroll lock, Escape-to-close and focus trap; only the top-most open dialog reacts to keys. */
+export function useDialog(ref: RefObject<HTMLElement | null>, active: boolean, onClose: () => void) {
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
+
   useEffect(() => {
     if (!active) return
+    const id = Symbol('dialog')
+    stack.push(id)
     locks++
     document.body.style.overflow = 'hidden'
-    return () => {
-      locks--
-      if (locks === 0) document.body.style.overflow = ''
-    }
-  }, [active])
-}
+    const opener = document.activeElement as HTMLElement | null
+    const isTop = () => stack[stack.length - 1] === id
+    const focusables = () => [...(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter((n) => n.getClientRects().length > 0)
 
-export function useEscape(active: boolean, onClose: () => void) {
-  useEffect(() => {
-    if (!active) return
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [active, onClose])
+    const raf = requestAnimationFrame(() => {
+      const el = ref.current
+      if (el && !el.contains(document.activeElement)) (focusables()[0] ?? el).focus()
+    })
+
+    const onKey = (e: KeyboardEvent) => {
+      if (!isTop()) return
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        closeRef.current()
+        return
+      }
+      if (e.key !== 'Tab' || !ref.current) return
+      const items = focusables()
+      const cur = document.activeElement
+      if (!items.length) return e.preventDefault()
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (!ref.current.contains(cur)) {
+        e.preventDefault()
+        first.focus()
+      } else if (e.shiftKey && cur === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && cur === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      document.removeEventListener('keydown', onKey)
+      stack.splice(stack.indexOf(id), 1)
+      if (--locks === 0) document.body.style.overflow = ''
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [active, ref])
 }
