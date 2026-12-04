@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --color-cream: #fafaf7;
+  --color-card: #ffffff;
+  --color-brand: #ffb800;
+  --color-brand-2: #ffc928;
+  --color-brand-soft: #fff4d6;
+  --color-ink: #171717;
+  --color-muted: #858585;
+  --color-line: #f0f0eb;
+  --color-noir: #111111;
+  --shadow-card: 0 10px 30px -12px rgb(23 23 23 / 0.10), 0 2px 6px -2px rgb(23 23 23 / 0.04);
+  --shadow-float: 0 24px 50px -18px rgb(23 23 23 / 0.25);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  @apply bg-cream font-sans text-ink antialiased;
+  overflow-x: hidden;
+}
+
+.container-y {
+  @apply mx-auto w-full max-w-[1216px] px-5 sm:px-8;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
