@@ -25,6 +25,14 @@ export function Header() {
   useDialog(drawerRef, mobileOpen, () => setMobileOpen(false))
 
   useEffect(() => {
+    if (!mobileOpen) return
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => mq.matches && setMobileOpen(false)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [mobileOpen])
+
+  useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8)
       let current = '#home'
@@ -182,7 +190,7 @@ export function Header() {
               tabIndex={-1}
               role="dialog"
               aria-modal="true"
-              className="fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-cream p-6 lg:hidden"
+              className="outline-none fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-cream p-6 lg:hidden"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
