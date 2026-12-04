@@ -35,10 +35,15 @@ export function Header() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8)
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
       let current = '#home'
+      let best = -Infinity
       for (const l of links) {
-        const el = document.querySelector(l.href)
-        if (el && el.getBoundingClientRect().top <= 120) current = l.href
+        const top = document.querySelector(l.href)?.getBoundingClientRect().top
+        if (top !== undefined && (atBottom || top <= 120) && top > best) {
+          best = top
+          current = l.href
+        }
       }
       setActive(current)
     }
