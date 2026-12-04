@@ -28,13 +28,13 @@ export function Newsletter() {
   return (
     <section className="container-y py-8 sm:py-10" aria-label="Newsletter">
       <Reveal>
-        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-5 overflow-hidden rounded-[20px] bg-[#F3F2EE] px-6 py-7 sm:px-10 md:grid-cols-[150px_1fr_1.25fr] md:gap-8 md:py-6 lg:px-14">
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-5 overflow-hidden rounded-[20px] bg-[#F3F2EE] px-6 py-7 sm:px-10 md:grid-cols-[130px_minmax(0,1fr)] lg:grid-cols-[150px_minmax(0,1fr)_minmax(0,1.25fr)] md:gap-8 md:py-6 lg:px-14">
           <img src="/images/basket.webp" alt="Paper bags full of fresh groceries" loading="lazy" className="mx-auto hidden h-[120px] w-auto object-contain drop-shadow-[0_12px_12px_rgba(0,0,0,0.15)] md:block" />
           <h2 className="text-center text-lg leading-snug font-semibold text-ink sm:text-xl md:text-left">
             Stay updated with our latest
             <br className="hidden xl:block" /> deals and offers
           </h2>
-          <form onSubmit={submit} noValidate className="w-full">
+          <form onSubmit={submit} noValidate className="w-full md:col-span-2 lg:col-span-1">
             <div
               className={`flex items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-card ring-2 transition ${
                 error ? 'ring-red-300' : 'ring-transparent focus-within:ring-brand/60'
