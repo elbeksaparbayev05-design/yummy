@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export function useLocalStorage<T>(key: string, initial: T) {
+  const initialRef = useRef(initial)
   const [value, setValue] = useState<T>(() => {
     try {
       const raw = localStorage.getItem(key)
@@ -17,6 +18,19 @@ export function useLocalStorage<T>(key: string, initial: T) {
       /* storage full or unavailable */
     }
   }, [key, value])
+
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.storageArea !== localStorage || e.key !== key) return
+      try {
+        setValue(e.newValue ? (JSON.parse(e.newValue) as T) : initialRef.current)
+      } catch {
+        /* ignore malformed value */
+      }
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [key])
 
   return [value, setValue] as const
 }
