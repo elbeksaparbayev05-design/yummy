@@ -46,7 +46,7 @@ export function MenuModal() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="flex h-full w-full max-w-[1120px] flex-col overflow-hidden bg-cream shadow-float sm:rounded-3xl"
+            className="outline-none flex h-full w-full max-w-[1120px] flex-col overflow-hidden bg-cream shadow-float sm:rounded-3xl"
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}

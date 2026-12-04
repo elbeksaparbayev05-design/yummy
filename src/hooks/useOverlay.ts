@@ -23,7 +23,7 @@ export function useDialog(ref: RefObject<HTMLElement | null>, active: boolean, o
 
     const raf = requestAnimationFrame(() => {
       const el = ref.current
-      if (el && !el.contains(document.activeElement)) (focusables()[0] ?? el).focus()
+      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true })
     })
 
     const onKey = (e: KeyboardEvent) => {

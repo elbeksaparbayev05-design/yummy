@@ -28,7 +28,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-label="Shopping cart"
-            className="fixed top-0 right-0 z-[56] flex h-dvh w-full max-w-[420px] flex-col bg-cream shadow-float"
+            className="outline-none fixed top-0 right-0 z-[56] flex h-dvh w-full max-w-[420px] flex-col bg-cream shadow-float"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
