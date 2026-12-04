@@ -11,9 +11,13 @@ export function ProductModal() {
   const [picked, setPicked] = useState({ id: '', qty: 1 })
   const qty = picked.id === dish?.id ? picked.qty : 1
   const setQty = (fn: (q: number) => number) => setPicked({ id: dish?.id ?? '', qty: fn(qty) })
+  const close = () => {
+    setPicked({ id: '', qty: 1 })
+    closeDish()
+  }
 
   return (
-    <Modal open={!!dish} onClose={closeDish} label={dish?.name ?? 'Dish details'} className="max-w-3xl" z="z-[62]">
+    <Modal open={!!dish} onClose={close} label={dish?.name ?? 'Dish details'} className="max-w-3xl" z="z-[62]">
       {dish && (
         <div className="grid md:grid-cols-2">
           <div className="grid place-items-center bg-[#F5F4F0] p-8 md:rounded-l-3xl">
@@ -53,7 +57,7 @@ export function ProductModal() {
                 type="button"
                 onClick={() => {
                   addToCart(dish.id, qty)
-                  closeDish()
+                  close()
                 }}
                 className="flex-1 rounded-full bg-brand py-3.5 text-sm font-semibold transition hover:bg-brand-2"
               >
