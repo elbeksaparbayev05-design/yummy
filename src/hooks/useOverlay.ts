@@ -39,9 +39,9 @@ export function useDialog(ref: RefObject<HTMLElement | null>, active: boolean, o
       if (!items.length) return e.preventDefault()
       const first = items[0]
       const last = items[items.length - 1]
-      if (!ref.current.contains(cur)) {
+      if (cur === ref.current || !ref.current.contains(cur)) {
         e.preventDefault()
-        first.focus()
+        ;(e.shiftKey ? last : first).focus()
       } else if (e.shiftKey && cur === first) {
         e.preventDefault()
         last.focus()
